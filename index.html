@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conferência de Caixa</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #062b38;
+            font-family: Arial;
+            color: white;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        /* Estrutura principal dividida em 5 colunas perfiladas */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .box {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            color: black;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        .money {
+            position: relative;
+        }
+
+        .money span {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .money input {
+            padding-left: 40px;
+        }
+
+        /* Ajuste fino dos tamanhos das tabelas de inputs */
+        .tabela {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tabela th, .tabela td {
+            border: 2px solid white;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .tabela th {
+            font-size: 14px;
+        }
+
+        .tabela input {
+            font-size: 15px;
+            padding: 8px;
+        }
+
+        /* Linhas de resumo estilizadas para ocuparem a coluna inteira de forma limpa */
+        .linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            color: black;
+        }
+
+        .troco { background: #4b84c4; color: white; }
+        .cofre { background: #efb38d; }
+        .sistema { background: #79c9e9; }
+        .sobra { background: #d67ad6; }
+        .total { background: #bdbdbd; }
+
+        .status {
+            margin-top: auto;
+            text-align: center;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .ok { background: green; }
+        .divergente { background: red; }
+
+        .botao {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: auto;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #ececec;
+            color: #d45d00;
+            transition: 0.2s;
+        }
+
+        .botao:hover {
+            background: #d45d00;
+            color: white;
+        }
+
+        #mensagem {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            color: limegreen;
+            min-height: 24px;
+        }
+
+        /* Filtro de exclusão por período */
+        .container-filtro {
+            background: #0b3d4f;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .container-filtro label {
+            color: white;
+            margin: 0;
+        }
+
+        .container-filtro input {
+            width: auto;
+        }
+
+        .btn-limpar {
+            background: #cc0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-limpar:hover {
+            background: #ff3333;
+        }
+
+        /* Relatório inferior */
+        .relatorio {
+            margin-top: 20px;
+            overflow: auto;
+            max-height: 400px;
+        }
+
+        .relatorio table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            color: black;
+        }
+
+        .relatorio th, .relatorio td {
+            border: 1px solid #000;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .relatorio th {
+            background: #ddd;
+            position: sticky;
+            top: 0;
+        }
+
+        /* Responsividade para telas menores */
+        @media(max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media(max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>RELATÓRIO CONFERÊNCIA DE CAIXA</h1>
+
+    <div class="container">
+
+        <div class="box">
+            <label>DATA</label>
+            <input type="date" id="data">
+
+            <label>RESPONSÁVEL</label>
+            <select id="responsavel">
+                <option>Julio</option>
+                <option>Adriane</option>
+            </select>
+
+            <label>CAIXA</label>
+            <select id="caixa">
+                <option>CAIXA 1 CDL</option>
+                <option>CAIXA 2 CDM</option>
+            </select>
+
+            <label>COFRE</label>
+            <div class="money">
+                <span>R$</span>
+                <input type="text" id="cofre" placeholder="0,00">
+            </div>
+
+            <label>OPERADORA</label>
+            <select id="operadora">
+                <option>Bruna</option>
+                <option>Cristiane</option>
+                <option>Madihane</option>
+            </select>
+        </div>
+
+        <div>
+            <table class="tabela">
+                <thead>
+                    <tr><th>Troco</th></tr>
+                </thead>
+                <tbody id="linhasTroco"></tbody>
+            </table>
+        </div>
+
+        <div>
+            <table class="tabela">
+                <thead>
+                    <tr><th>Sobra/Falta</th></tr>
+                </thead>
+                <tbody id="linhasSobra"></tbody>
+            </table>
+        </div>
+
+        <div class="box" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+            <div class="linha troco">
+                <span>TROCO</span>
+                <span id="totalTroco">R$ 0,00</span>
+            </div>
+            <div class="linha cofre">
+                <span>COFRE</span>
+                <span id="valorCofre">R$ 0,00</span>
+            </div>
+            <div class="linha sistema">
+                <span>SISTEMA</span>
+                <span id="valorSistemaResumo">R$ 0,00</span>
+            </div>
+            <div class="linha sobra">
+                <span>SOBRA/FALTA</span>
+                <span id="totalSobra">R$ 0,00</span>
+            </div>
+            <div class="linha total">
+                <span>TOTAL</span>
+                <span id="totalFinal">R$ 0,00</span>
+            </div>
+
+            <div id="status" class="status ok">
+                CAIXA OK
+            </div>
+        </div>
+
+        <div class="box">
+            <label>VALOR DE SISTEMA</label>
+            <div class="money">
+                <span>R$</span>
+                <input type="text" id="sistema" placeholder="0,00">
+            </div>
+
+            <button class="botao" onclick="salvarCaixa()">
+                SALVAR CAIXA
+            </button>
+            <div id="mensagem"></div>
+        </div>
+
+    </div>
+
+    <div class="container-filtro">
+        <label>De:</label>
+        <input type="date" id="filtroInicio">
+        <label>Até:</label>
+        <input type="date" id="filtroFim">
+        <button class="btn-limpar" onclick="limparPorPeriodo()">Eliminar Linhas do Período</button>
+    </div>
+
+    <div class="relatorio">
+        <table id="relatorio">
+            <thead>
+                <tr>
+                    <th>DATA</th>
+                    <th>HORA</th>
+                    <th>VALOR SISTEMA</th>
+                    <th>VALOR FÍSICO</th>
+                    <th>TROCO</th>
+                    <th>COFRE</th>
+                    <th>CAIXA</th>
+                    <th>OPERADORA</th>
+                    <th>GERENTE</th>
+                    <th>SOBRA/FALTA</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Define a data de hoje no campo de entrada por padrão
+        document.getElementById('data').value = new Date().toISOString().split('T')[0];
+
+        // Montagem das tabelas separadas para Troco e Sobra ficarem alinhadas nas suas respectivas colunas
+        const linhasTroco = document.getElementById("linhasTroco");
+        const linhasSobra = document.getElementById("linhasSobra");
+
+        for (let i = 0; i < 3; i++) {
+            linhasTroco.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="money">
+                            <span>R$</span>
+                            <input type="text" class="trocoInput" placeholder="0,00">
+                        </div>
+                    </td>
+                </tr>
+            `;
+            linhasSobra.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="money">
+                            <span>R$</span>
+                            <input type="text" class="sobraInput" placeholder="0,00">
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function converter(valor) {
+            if (!valor) return 0;
+            valor = valor.replace(/\./g, '');
+            valor = valor.replace(',', '.');
+            return parseFloat(valor) || 0;
+        }
+
+        function moeda(valor) {
+            return valor.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function calcular() {
+            let troco = 0;
+            let sobra = 0;
+
+            document.querySelectorAll(".trocoInput").forEach(campo => {
+                troco += converter(campo.value);
+            });
+
+            document.querySelectorAll(".sobraInput").forEach(campo => {
+                sobra += converter(campo.value);
+            });
+
+            let cofre = converter(document.getElementById("cofre").value);
+            let sistema = converter(document.getElementById("sistema").value);
+            let total = troco + cofre + sobra;
+            let diferenca = total - sistema;
+
+            document.getElementById("totalTroco").innerText = "R$ " + moeda(troco);
+            document.getElementById("valorCofre").innerText = "R$ " + moeda(cofre);
+            document.getElementById("valorSistemaResumo").innerText = "R$ " + moeda(sistema);
+            document.getElementById("totalSobra").innerText = "R$ " + moeda(sobra);
+            document.getElementById("totalFinal").innerText = "R$ " + moeda(total);
+
+            let status = document.getElementById("status");
+            if (Math.abs(diferenca) < 0.01) {
+                status.innerText = "CAIXA OK";
+                status.className = "status ok";
+            } else {
+                status.innerText = "CAIXA DIVERGENTE: R$ " + moeda(diferenca);
+                status.className = "status divergente";
+            }
+        }
+
+        document.addEventListener("input", calcular);
+
+        // Carrega os dados persistidos do localStorage ao abrir a página
+        document.addEventListener("DOMContentLoaded", () => {
+            atualizarTabelaRelatorio();
+        });
+
+        function obterDadosLocais() {
+            const dados = localStorage.getItem("dadosCaixa");
+            return dados ? JSON.parse(dados) : [];
+        }
+
+        function salvarDadosLocais(dados) {
+            localStorage.setItem("dadosCaixa", JSON.stringify(dados));
+        }
+
+        function formatarDataBr(dataIso) {
+            if(!dataIso) return "";
+            const partes = dataIso.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        function atualizarTabelaRelatorio() {
+            let dados = obterDadosLocais();
+            let tabelaCorpo = document.querySelector("#relatorio tbody");
+            tabelaCorpo.innerHTML = "";
+
+            dados.forEach(item => {
+                let linha = `
+                <tr>
+                    <td>${formatarDataBr(item.data)}</td>
+                    <td>${item.hora}</td>
+                    <td>R$ ${moeda(converter(item.sistema))}</td>
+                    <td>${item.totalFinal}</td>
+                    <td>${item.totalTroco}</td>
+                    <td>${item.valorCofre}</td>
+                    <td>${item.caixa}</td>
+                    <td>${item.operadora}</td>
+                    <td>${item.responsavel}</td>
+                    <td>${item.totalSobra}</td>
+                </tr>`;
+                tabelaCorpo.innerHTML += linha;
+            });
+        }
+
+        function salvarCaixa() {
+            calcular();
+
+            let dataInput = document.getElementById("data").value;
+            let agora = new Date();
+            let horaAtual = agora.toLocaleTimeString('pt-BR');
+
+            // Objeto com as informações atuais
+            let novoRegistro = {
+                id: Date.now(), // identificador único
+                data: dataInput,
+                hora: horaAtual,
+                sistema: document.getElementById("sistema").value,
+                totalFinal: document.getElementById("totalFinal").innerText,
+                totalTroco: document.getElementById("totalTroco").innerText,
+                valorCofre: document.getElementById("valorCofre").innerText,
+                caixa: document.getElementById("caixa").value,
+                operadora: document.getElementById("operadora").value,
+                responsavel: document.getElementById("responsavel").value,
+                totalSobra: document.getElementById("totalSobra").innerText
+            };
+
+            // Salva localmente no LocalStorage (Garante que não some ao atualizar)
+            let dadosAtuais = obterDadosLocais();
+            dadosAtuais.push(novoRegistro);
+            salvarDadosLocais(dadosAtuais);
+
+            // Atualiza a visualização da tabela na hora
+            atualizarTabelaRelatorio();
+
+            let mensagem = document.getElementById("mensagem");
+            mensagem.innerText = "CAIXA SALVO COM SUCESSO";
+
+            // INTEGRAÇÃO COM SUPABASE (Mantida do seu código original)
+            if (window.supabase) {
+                window.supabase
+                    .from('caixas')
+                    .insert([
+                        {
+                            data: dataInput || new Date().toLocaleDateString('pt-BR'),
+                            hora: horaAtual,
+                            responsavel: novoRegistro.responsavel,
+                            caixa: novoRegistro.caixa,
+                            operadora: novoRegistro.operadora,
+                            cofre: document.getElementById("cofre")?.value || "",
+                            sistema: novoRegistro.sistema,
+                            troco: document.getElementById("totalTroco")?.innerText || "",
+                            sobra: novoRegistro.totalSobra,
+                            total: novoRegistro.totalFinal,
+                            status: "Salvo"
+                        }
+                    ])
+                    .then(resposta => {
+                        console.log("Sucesso ao integrar com Supabase:", resposta);
+                    })
+                    .catch(erro => {
+                        console.error("Erro na integração:", erro);
+                    });
+            } else {
+                console.error("Erro: A biblioteca do Supabase não foi carregada corretamente.");
+            }
+
+            setTimeout(() => {
+                mensagem.innerText = "";
+            }, 3000);
+        }
+
+        // Função para remover itens com base em um intervalo ou dia específico
+        function limparPorPeriodo() {
+            let inicio = document.getElementById("filtroInicio").value;
+            let fim = document.getElementById("filtroFim").value;
+
+            if (!inicio) {
+                alert("Por favor, selecione pelo menos a data de início.");
+                return;
+            }
+
+            // Se não definir a data final, considera apenas o dia inicial selecionado
+            if (!fim) {
+                fim = inicio;
+            }
+
+            if (confirm(`Tem certeza que deseja apagar os registros do período entre ${formatarDataBr(inicio)} e ${formatarDataBr(fim)}?`)) {
+                let dados = obterDadosLocais();
+                
+                // Filtra mantendo apenas os registros que estão FORA do período selecionado
+                let dadosFiltrados = dados.filter(item => {
+                    return item.data < inicio || item.data > fim;
+                });
+
+                salvarDadosLocais(dadosFiltrados);
+                atualizarTabelaRelatorio();
+                alert("Registros eliminados com sucesso!");
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script>
+        const SUPABASE_URL = "https://rUVVGSzcq2W8d1INA_kO9MuQEu.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_ERmG-rUVVGSzcq2W8d1INA_kO9MuQEu";
+        window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    </script>
+</body>
+
+</html>
